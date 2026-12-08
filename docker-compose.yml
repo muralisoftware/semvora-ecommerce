@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: semvora_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: semvora_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - semvora_pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: semvora_backend
+    ports:
+      - "8002:8002"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:password@postgres:5432/semvora_db
+      FRONTEND_URL: http://localhost:3002
+    depends_on:
+      - postgres
+
+  frontend:
+    build: ./frontend
+    container_name: semvora_frontend
+    ports:
+      - "3002:3002"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8002/api/v1
+    depends_on:
+      - backend
+
+volumes:
+  semvora_pgdata:
